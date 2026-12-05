@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found | {{ site.name }}{% endblock %}
+
+{% block content %}
+<section class="container project-page">
+  <p class="mini-label">404</p>
+  <h1>This page doesn't exist.</h1>
+  <p class="hero-description">The link may be out of date, or the page has moved.</p>
+  <div class="hero-actions">
+    <a href="{{ root }}" class="btn btn-primary">Back to the homepage</a>
+    <a href="{{ root }}#projects" class="btn btn-secondary">See my projects</a>
+  </div>
+</section>
+{% endblock %}

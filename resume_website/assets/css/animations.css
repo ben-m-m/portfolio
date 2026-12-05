@@ -1,0 +1,19 @@
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-content,
+.hero-visual {
+  animation: floatIn 0.8s ease both;
+}
+
+.hero-visual {
+  animation-delay: 0.08s;
+}

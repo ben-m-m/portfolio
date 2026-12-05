@@ -1,0 +1,5 @@
+# Pinned so the GitHub Actions build matches the local one.
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+Markdown==3.11.4
+PyYAML==6.0.4

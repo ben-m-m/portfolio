@@ -1,0 +1,6 @@
+.venv/
+_site/
+__pycache__/
+backup_original/
+.env
+*.env

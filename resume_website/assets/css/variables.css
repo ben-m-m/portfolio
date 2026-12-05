@@ -1,0 +1,42 @@
+:root {
+  --background: #050b16;
+  --background-alt: #0b1220;
+  --surface: rgba(15, 23, 42, 0.9);
+  --surface-strong: #111827;
+  --card: #0f172a;
+  --card-alt: #111c2d;
+  --primary: #4cc9f0;
+  --primary-strong: #22c1ff;
+  --primary-soft: rgba(76, 201, 240, 0.15);
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #cbd5e1;
+  --border: rgba(148, 163, 184, 0.2);
+  --shadow-soft: 0 15px 30px rgba(2, 6, 23, 0.28);
+  --shadow-card: 0 12px 30px rgba(15, 23, 42, 0.24);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --container-width: 1200px;
+  --heading-font: "Space Grotesk", sans-serif;
+  --body-font: "Inter", sans-serif;
+  --transition: 0.25s ease;
+}
+
+html.light {
+  --background: #f8fafc;
+  --background-alt: #ecf3ff;
+  --surface: rgba(255, 255, 255, 0.8);
+  --surface-strong: #ffffff;
+  --card: #f8fafc;
+  --card-alt: #edf2ff;
+  --primary: #0f6cf2;
+  --primary-strong: #0058d6;
+  --primary-soft: rgba(15, 108, 242, 0.08);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #334155;
+  --border: rgba(148, 163, 184, 0.28);
+  --shadow-soft: 0 16px 35px rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 14px 30px rgba(15, 23, 42, 0.08);
+}

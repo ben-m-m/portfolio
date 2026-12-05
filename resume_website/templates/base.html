@@ -1,0 +1,91 @@
+{% from "_macros.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}{{ site.name }} | {{ site.title }}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}" />
+    <meta name="author" content="{{ site.name }}" />
+    <meta property="og:title" content="{{ self.title() }}" />
+    <meta property="og:description" content="{{ self.description() }}" />
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {% if base_url and page_path is not none %}
+    <link rel="canonical" href="{{ base_url }}/{{ page_path }}" />
+    <meta property="og:url" content="{{ base_url }}/{{ page_path }}" />
+    {% endif %}
+    {% set og_image = og_image or site.hero.photo %}
+    {% if base_url and og_image %}<meta property="og:image" content="{{ base_url }}/assets/{{ og_image }}" />{% endif %}
+
+    {# Apply saved theme before first paint to avoid a flash #}
+    <script>
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("theme") ||
+          (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        if (t === "light") document.documentElement.classList.add("light");
+      } catch (e) {}
+    </script>
+
+    <link rel="icon" href="{{ root }}assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ root }}assets/css/variables.css" />
+    <link rel="stylesheet" href="{{ root }}assets/css/styles.css" />
+    <link rel="stylesheet" href="{{ root }}assets/css/animations.css" />
+  </head>
+
+  <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="header">
+      <nav class="nav container" aria-label="Main navigation">
+        <a href="{{ root }}#top" class="logo" aria-label="{{ site.name }} home">{{ site.logo or site.name }}<span>.</span></a>
+
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+
+        <div class="nav-menu">
+          <ul class="nav-links">
+            {% for anchor, label in [("about", "About"), ("projects", "Projects"), ("skills", "Skills"),
+                                     ("lessons", "Lessons"), ("experience", "Experience"),
+                                     ("education", "Education"), ("contact", "Contact")] %}
+              {% if site[anchor] or anchor == "projects" %}
+              <li><a href="{{ root }}#{{ anchor }}">{{ label }}</a></li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+          {% if site.contact %}
+          <a href="{{ root }}#contact" class="btn btn-primary nav-cta">Get in Touch</a>
+          {% endif %}
+        </div>
+
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Light theme" aria-pressed="false">
+          <span class="icon-sun" aria-hidden="true">☀️</span><span class="icon-moon" aria-hidden="true">🌙</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="top">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <p>© {{ now.year }} {{ site.name }}</p>
+        {% if site.socials %}
+        <ul class="social-row small">
+          {% for s in site.socials if s.url %}
+          <li><a href="{{ s.url }}" aria-label="{{ s.label }}" {% if not s.url.startswith("mailto:") %}target="_blank" rel="noreferrer"{% endif %}>{{ icon(s.icon) }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </footer>
+
+    <script src="{{ root }}assets/js/theme.js"></script>
+    <script src="{{ root }}assets/js/main.js"></script>
+  </body>
+</html>

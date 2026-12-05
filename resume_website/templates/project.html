@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, project_card %}
+
+{% block title %}{{ project.title }} | {{ site.name }}{% endblock %}
+{% block description %}{{ project.summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block content %}
+<article class="container project-page">
+  <a href="{{ root }}#projects" class="back-link">← All projects</a>
+
+  <header class="project-hero reveal-item">
+    <div class="card-top">
+      {% if project.category %}<span class="project-tag">{{ project.category }}</span>{% endif %}
+      {% if project.status %}<span class="badge badge-status">{{ project.status }}</span>{% endif %}
+      {% if project.year %}<span class="project-year">{{ project.year }}</span>{% endif %}
+    </div>
+    <h1>{{ project.title }}</h1>
+    <p class="hero-description">{{ project.summary }}</p>
+    {% if project.stack %}
+    <ul class="tech-stack">{% for item in project.stack %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if project.repo or project.demo %}
+    <div class="hero-actions">
+      {% if project.demo %}<a href="{{ project.demo }}" class="btn btn-primary" target="_blank" rel="noreferrer">{{ icon("external") }} Live demo</a>{% endif %}
+      {% if project.repo %}<a href="{{ project.repo }}" class="btn btn-secondary" target="_blank" rel="noreferrer">{{ icon("github") }} Source code</a>{% endif %}
+    </div>
+    {% endif %}
+  </header>
+
+  {% if project.image %}
+  <figure class="project-cover reveal-item">
+    <img src="{{ root }}assets/{{ project.image }}" alt="{{ project.image_alt or 'Screenshot of ' ~ project.title }}" />
+  </figure>
+  {% endif %}
+
+  <div class="prose reveal-item">
+    {{ project.body_html|safe }}
+  </div>
+</article>
+
+{% if more %}
+<section class="section container reveal-item">
+  <div class="section-heading">
+    <p class="mini-label">More projects</p>
+  </div>
+  <div class="projects-grid">
+    {% for p in more %}{{ project_card(p, root) }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

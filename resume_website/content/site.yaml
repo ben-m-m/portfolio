@@ -1,0 +1,202 @@
+# ─────────────────────────────────────────────────────────────
+#  SITE CONTENT
+#  Edit this file to change anything on the page except projects.
+#  Projects live in content/projects/ (one Markdown file each).
+#  Any section you delete or leave empty is simply not rendered.
+# ─────────────────────────────────────────────────────────────
+
+name: Ben M
+logo: BEN M
+title: Software Engineering Student | Python, Linux & Backend Development
+description: >-
+  Software Engineering student at African Leadership University working on Python backend
+  applications, Linux servers, and web infrastructure.
+# Full public URL once deployed, e.g. https://ben-m-m.github.io/portfolio
+# Used for canonical links, social previews, the 404 page and sitemap.xml. Leave blank until confirmed.
+url: ""
+
+hero:
+  eyebrow: Software Engineering Student | Python, Linux & Backend Development
+  greeting: "Hi, I'm Benson Maina"
+  headline: I build backend applications and learn how the systems beneath them run.
+  intro: >-
+    I am a Software Engineering student at African Leadership University with practical
+    experience in Python development, backend applications, Linux systems, networking, and IT
+    infrastructure. I like problems that need an understanding of how the parts of a system fit
+    together, from application logic and data to servers, networks, and deployment.
+  photo: images/profile.jpg        # relative to assets/ ; remove to hide
+  # Drop your CV into assets/files/ and set the filename below to show a "Download CV" button
+  resume: ""                       # e.g. files/Ben_M_CV.pdf
+  meta:
+    - ALU · Kigali, Rwanda
+    - Cisco CCNA
+    - "Panik team: ALU Research Showcase winner, Nov 2026"
+
+socials:
+  # icon: github | linkedin | email | whatsapp | x | website
+  # Only add links you have checked. LinkedIn example:
+  # - { icon: linkedin, label: LinkedIn, url: "https://www.linkedin.com/in/<your-handle>" }
+  - { icon: github,   label: GitHub,   url: "https://github.com/ben-m-m" }
+  - { icon: email,    label: Email,    url: "mailto:mainaben23@gmail.com" }
+
+about:
+  heading: I learn best by building things and then working out why they break.
+  paragraphs:
+    - >-
+      I study Software Engineering at African Leadership University in Kigali. Most of what I
+      know comes from building things and then running them: writing Flask applications,
+      putting them on Ubuntu servers behind Nginx, configuring a small load-balanced lab, and
+      structuring the data that applications depend on. Networking is the foundation under
+      all of it, and I hold a Cisco CCNA.
+    - >-
+      What keeps me interested is the layer below the application. When a page returns a
+      502, the answer is usually not in the Python code but in a port, a service, a proxy
+      setting, or a DNS record. I want to understand how operating systems, networks, and
+      infrastructure shape the software that runs on them. That is the direction I am building
+      towards: Linux and open-source work, systems engineering, and lower down, C, embedded
+      systems, and firmware. I have also started studying how infrastructure is monitored and
+      secured, though I don't yet have hands-on experience to show there.
+    - >-
+      Much of my work has been collaborative, so I care about clear documentation, honest
+      status reporting, and splitting work so that each part can be tested on its own. I am
+      still early in my career, and this portfolio is meant to show both what I have built
+      and what I am learning.
+  highlights:
+    - { label: Studying,      text: "BSc Software Engineering, African Leadership University" }
+    - { label: Working with,  text: "Python, Flask, Ubuntu, Nginx, HAProxy, networking (CCNA), Git" }
+    - { label: Growing into,  text: "Systems programming, Linux internals, embedded systems and firmware" }
+
+projects:
+  heading: Backend applications, a Linux infrastructure lab, and a team-built IoT prototype.
+
+skills:
+  heading: What I have applied, what I have studied, and what I am learning.
+  note: >-
+    I keep these separate on purpose. Applied in projects: technologies I have used in
+    projects or hands-on technical work. Explored or studied: tools I have examined or tried
+    to understand how they work, without substantial hands-on use. Currently learning: the
+    areas further down the page that I am actively building competence in.
+  # Applied: only add an item when real project work or verified training backs it up.
+  # An item can be { name: ..., note: ... } to add a qualifying footnote to the card.
+  groups:
+    - { name: Programming & Backend,   items: [Python, Flask, REST APIs, JavaScript, HTML, CSS, Jinja2] }
+    - name: Networking
+      items:
+        - TCP/IP
+        - Routing & switching
+        - DNS
+        - LAN/WAN fundamentals
+        - Network troubleshooting
+        - { name: CCNA, note: "Cisco Certified Network Associate; see Certifications & Training." }
+    - { name: Linux & Infrastructure,  items: [Ubuntu Linux, Linux command line, Bash, SSH, Nginx, Gunicorn, HAProxy, "Let's Encrypt", TLS configuration] }
+    - { name: Data,                    items: [SQLite, JSON data processing, Web scraping] }
+    - name: Version Control & Automation
+      items:
+        - Git
+        - GitHub
+        - { name: GitHub Actions, note: "Deployment workflow configured; first deployment pending verification." }
+    - { name: Hardware (team project), items: [ESP8266, Arduino, Hardware testing & integration] }
+  # Explored or studied: examined or tried, without substantial hands-on use.
+  explored:
+    - { name: Security monitoring,   items: [Wazuh, Suricata] }
+    - { name: Systems,               items: [systemd, Firewall configuration, Access control] }
+    - { name: Databases,             items: [MySQL, SQLAlchemy, Data modelling] }
+    - { name: Packaging,             items: [Nuitka, Inno Setup] }
+
+# Each lesson can point at projects by their file name (without .md); they become links.
+lessons:
+  heading: What building and troubleshooting these projects has taught me.
+  items:
+    - title: Software does not end with writing code
+      text: >-
+        A Flask app that works on my laptop is only half the job. On a server it also depends
+        on an application server, a reverse proxy, open ports, DNS, certificates, and services
+        that start on boot. Deploying DevWorld and running my infrastructure lab made that
+        concrete.
+      projects: [devworld, linux-infrastructure-lab]
+    - title: Debugging means looking at the whole system
+      text: >-
+        DevWorld returned a 502 Bad Gateway after deployment. Flask was fine: Nginx was
+        forwarding to one port while Gunicorn listened on another. Checking the running
+        process, the listening ports, and the proxy configuration found it faster than reading
+        application code would have.
+      projects: [devworld]
+    - title: Good applications depend on good data foundations
+      text: >-
+        How data is structured decides what an application can do reliably. In CivicLens I
+        worked on turning scraped government procedure pages into consistent records the rest
+        of the app could search. Most of the effort went into making messy source data
+        consistent, not into the search itself.
+      projects: [civiclens]
+    - title: Plan for maintainability from the start
+      text: >-
+        This site keeps content in YAML and Markdown and layout in templates. Adding a project
+        is now a new Markdown file, not hand-editing HTML in several places.
+      projects: [portfolio-site]
+    - title: Performance and accessibility are requirements
+      text: >-
+        The profile photo was 2.2 MB; resized, it is under 100 KB. The page content used to
+        disappear if JavaScript failed to load. Neither problem was visible in a normal browser
+        test, and both were cheap to fix once I looked.
+      projects: [portfolio-site]
+    - title: Engineering happens within constraints
+      text: >-
+        Panik had five weeks, no budget, borrowed hardware, no GPS module, and unreliable hostel
+        Wi-Fi. Testing the device on real networks, not ideal ones, showed problems a desk test
+        never would, and much of our team's work was integrating the parts around those limits
+        so the prototype still worked in a live demo.
+      projects: [panik]
+
+# experience:
+#   Removed until the details can be verified. To add a role back, uncomment and fill in:
+#   heading: Professional experience.
+#   items:
+#     - role: ""
+#       company: ""
+#       dates: ""
+#       location: ""
+#       points: []
+
+education:
+  heading: Education, certifications, and recognition.
+  items:
+    - degree: BSc Software Engineering
+      school: African Leadership University (ALU)
+      dates: In progress
+      location: Kigali, Rwanda
+      note: ""
+  # Only list credentials you hold. Add a url only if it is a real verification link.
+  #  - { name: "Name", issuer: "Issuer", type: Certification, date: "Month YYYY", url: "" }
+  certifications:
+    - { name: Cisco Certified Network Associate (CCNA), issuer: Cisco, type: Certification }
+    - { name: Networking Basics, issuer: Cisco Networking Academy, type: Course completion, date: August 2026 }
+
+achievements:
+  - title: Winner, ALU Research Showcase (November 2026)
+    text: >-
+      Panik, the IoT emergency-alert prototype that Denilson Nziza and I built as a two-person
+      team, won the showcase. Our team received the highest evaluations for Problem Definition
+      and for Demo & Presentation, and one judge awarded the demonstration a Distinction.
+    project: panik
+
+affiliations:
+  - { name: IEEE, role: Member }
+  - { name: IEEE ALU Student Branch, role: Secretary }
+  - { name: AIESEC }
+
+learning:
+  heading: Areas I'm actively learning, not skills I'd claim yet.
+  items:
+    - { title: C & C++,                  text: "Memory, pointers, and how compiled programs actually run" }
+    - { title: Systems programming,      text: "Processes, system calls, and how programs talk to the OS" }
+    - { title: Linux internals,          text: "Scheduling, file systems, and what the kernel does underneath" }
+    - { title: Low-level programming,    text: "Working closer to the hardware and understanding the cost of abstractions" }
+    - { title: Embedded systems & firmware, text: "Microcontrollers and hardware-software interaction, building on Panik" }
+    - { title: Infrastructure monitoring, text: "How systems are observed and secured, which is why I am studying tools like Wazuh" }
+
+contact:
+  heading: Let's talk about engineering work.
+  text: >-
+    I'm open to internships, entry-level engineering roles, collaborations, and open-source
+    work, particularly in backend development, Linux, and infrastructure.
+  email: mainaben23@gmail.com
