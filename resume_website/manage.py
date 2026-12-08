@@ -67,6 +67,7 @@ class Project:
     image_alt: str = ""
     repo: str = ""
     demo: str = ""
+    links: list[dict] = field(default_factory=list)  # extra labelled links: [{label, url}]
     order: int = 0
     draft: bool = False
     body_html: str = ""
@@ -127,6 +128,10 @@ def load_project(path: Path) -> Project:
         image_alt=str(meta.get("image_alt") or "").strip(),
         repo=str(meta.get("repo") or ""),
         demo=str(meta.get("demo") or ""),
+        links=[
+            {"label": str(l.get("label") or "").strip(), "url": str(l.get("url") or "").strip()}
+            for l in (meta.get("links") or []) if isinstance(l, dict)
+        ],
         order=int(meta.get("order") or 0),
         draft=bool(meta.get("draft", False)),
         body_html=markdown.markdown(body, extensions=["fenced_code", "tables", "sane_lists"]),
@@ -197,6 +202,14 @@ def check_content(site: dict, projects: list[Project]) -> list[str]:
 
     for p in projects:
         asset_missing(p.image, f"{p.slug}.md image")
+        for field_name, value in [("repo", p.repo), ("demo", p.demo)] + [
+            (f"links '{l['label']}'", l["url"]) for l in p.links
+        ]:
+            if value and not value.startswith(("https://", "http://")):
+                warnings.append(f"{p.slug}.md: {field_name} must be a full http(s) URL: {value}")
+        for l in p.links:
+            if not (l["label"] and l["url"]):
+                warnings.append(f"{p.slug}.md: each entry in links needs both a label and a url")
         if p.image and Path(p.image).suffix.lower() not in IMAGE_TYPES:
             warnings.append(f"{p.slug}.md: image '{p.image}' is not a web image ({', '.join(sorted(IMAGE_TYPES))})")
         if p.image and not p.image_alt:

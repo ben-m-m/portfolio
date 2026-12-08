@@ -12,7 +12,7 @@ status: Prototype
 date: 2026-08-27
 image: ""
 repo: ""
-demo: ""
+demo: "https://civic-lens-1-hn09.onrender.com/index.html"
 ---
 
 ## Overview
@@ -61,5 +61,6 @@ so AI output never replaced the official procedure data as the source of truth.
 
 ## Project status
 
-Working prototype from August 2026. My contribution covers the data layer and related
-backend services, not the whole application.
+Working prototype from August 2026, hosted on Render. It runs on a free tier, so the first
+load can take a little while as the app wakes up. My contribution covers the data layer and
+related backend services, not the whole application.

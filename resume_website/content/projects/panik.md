@@ -11,7 +11,7 @@ order: 50
 status: Prototype
 date: 2026-11-13
 image: ""            # no photo: permission to publish the prototype photos has not been given
-repo: ""
+repo: ""             # the team repo is private; when it is public, set: https://github.com/Nzizadenilson/Panik
 demo: ""
 ---
 

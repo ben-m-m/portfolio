@@ -51,11 +51,12 @@
       {% for item in p.stack %}<li>{{ item }}</li>{% endfor %}
     </ul>
     {% endif %}
-    {% if p.has_page or p.repo or p.demo %}
+    {% if p.has_page or p.repo or p.demo or p.links %}
     <div class="project-links">
       {% if p.has_page %}<a href="{{ root }}projects/{{ p.slug }}/">Case study {{ icon("arrow") }}</a>{% endif %}
       {% if p.repo %}<a href="{{ p.repo }}" target="_blank" rel="noreferrer">{{ icon("github") }} Code</a>{% endif %}
       {% if p.demo %}<a href="{{ p.demo }}" target="_blank" rel="noreferrer">{{ icon("external") }} Live</a>{% endif %}
+      {% for l in p.links if l.label and l.url %}<a href="{{ l.url }}" target="_blank" rel="noreferrer">{{ icon("external") }} {{ l.label }}</a>{% endfor %}
     </div>
     {% endif %}
   </div>

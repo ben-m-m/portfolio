@@ -8,11 +8,11 @@ summary: >-
 stack: [Python, Flask, GitHub REST API, Chart.js, Gunicorn, Nginx, Ubuntu]
 featured: true
 order: 70
-status: ""            # set to "Live" once a public link is added below
+status: Live
 date: 2026-08-02
 image: ""             # add a real screenshot at assets/images/projects/devworld.png
 repo: ""
-demo: ""
+demo: "https://devworld.mainaben.tech"
 ---
 
 ## Overview
@@ -84,4 +84,4 @@ paginate, so very large accounts are only partly analysed.
 
 ## Project status
 
-Built and deployed in August 2026. I haven't added a public link here yet.
+Built in August 2026 and live at [devworld.mainaben.tech](https://devworld.mainaben.tech).

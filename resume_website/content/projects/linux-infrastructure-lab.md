@@ -11,6 +11,10 @@ status: Ongoing
 image: ""             # a diagram or terminal screenshot would work well here
 repo: ""
 demo: ""
+# Sites served through this lab. Never link raw IPs, the HAProxy stats page, or admin pages.
+links:
+  - { label: Hosts DevWorld, url: "https://devworld.mainaben.tech" }
+  - { label: Hosts this site, url: "https://mainaben.tech" }
 ---
 
 ## Overview
@@ -39,7 +43,9 @@ machines, how HTTPS is set up, and what to check when part of that chain breaks.
 
 - HAProxy on `lb-01`, forwarding incoming requests to the two web servers.
 - Nginx on `web-01` and `web-02`, serving content and acting as a reverse proxy for
-  applications. My [DevWorld](../devworld/) Flask app runs behind it.
+  applications. The lab hosts my [DevWorld](../devworld/) Flask app
+  ([devworld.mainaben.tech](https://devworld.mainaben.tech)) and this portfolio
+  ([mainaben.tech](https://mainaben.tech)).
 - Domain and subdomain records pointing at the infrastructure.
 - HTTPS certificates from Let's Encrypt, issued with Certbot.
 - Server administration over SSH, with Bash for repetitive tasks.

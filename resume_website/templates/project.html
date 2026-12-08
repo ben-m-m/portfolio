@@ -20,10 +20,11 @@
     {% if project.stack %}
     <ul class="tech-stack">{% for item in project.stack %}<li>{{ item }}</li>{% endfor %}</ul>
     {% endif %}
-    {% if project.repo or project.demo %}
+    {% if project.repo or project.demo or project.links %}
     <div class="hero-actions">
       {% if project.demo %}<a href="{{ project.demo }}" class="btn btn-primary" target="_blank" rel="noreferrer">{{ icon("external") }} Live demo</a>{% endif %}
       {% if project.repo %}<a href="{{ project.repo }}" class="btn btn-secondary" target="_blank" rel="noreferrer">{{ icon("github") }} Source code</a>{% endif %}
+      {% for l in project.links if l.label and l.url %}<a href="{{ l.url }}" class="btn btn-secondary" target="_blank" rel="noreferrer">{{ icon("external") }} {{ l.label }}</a>{% endfor %}
     </div>
     {% endif %}
   </header>

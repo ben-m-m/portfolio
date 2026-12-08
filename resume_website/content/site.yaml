@@ -13,7 +13,7 @@ description: >-
   applications, Linux servers, and web infrastructure.
 # Full public URL once deployed, e.g. https://ben-m-m.github.io/portfolio
 # Used for canonical links, social previews, the 404 page and sitemap.xml. Leave blank until confirmed.
-url: ""
+url: "https://mainaben.tech"
 
 hero:
   eyebrow: Software Engineering Student | Python, Linux & Backend Development

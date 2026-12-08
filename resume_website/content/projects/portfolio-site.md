@@ -3,7 +3,7 @@ title: Personal Portfolio – Python Static-Site Generator
 category: Web Development
 summary: >-
   This website. A small Python generator turns YAML and Markdown into static HTML with
-  Jinja2 templates, checks the content for mistakes, and builds for GitHub Pages.
+  Jinja2 templates and checks the content for mistakes before it goes live.
 stack: [Python, Jinja2, YAML, Markdown, HTML, CSS, JavaScript, GitHub Actions]
 featured: false
 order: 30
@@ -11,7 +11,7 @@ status: Ongoing
 date: 2026-12-05
 image: ""
 repo: ""
-demo: ""
+demo: "https://mainaben.tech"
 ---
 
 ## Overview
@@ -19,7 +19,7 @@ demo: ""
 Instead of hand-editing HTML, this site is generated. Site-wide information (introduction,
 skills, lessons, education) lives in one YAML file, each project is a Markdown file with a
 short metadata header, and Jinja2 templates turn both into plain HTML. The output is a
-static folder that GitHub Pages can host for free.
+folder of static files that any web server can host.
 
 ## Problem or motivation
 
@@ -69,5 +69,6 @@ All of it: the generator, the templates, the styling, and the content.
 
 ## Project status
 
-Ongoing. The generator and content are in place, and the GitHub Actions workflow is
-configured but hasn't run yet because nothing has been pushed.
+Ongoing. The site is live at [mainaben.tech](https://mainaben.tech), served from my
+[Linux infrastructure lab](../linux-infrastructure-lab/). A GitHub Actions
+workflow for automated deployment is configured but hasn't run yet.
