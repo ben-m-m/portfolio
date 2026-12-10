@@ -10,7 +10,7 @@ order: 30
 status: Ongoing
 date: 2026-12-05
 image: ""
-repo: ""
+repo: "https://github.com/ben-m-m/portfolio"
 demo: "https://mainaben.tech"
 ---
 
@@ -36,12 +36,17 @@ All of it: the generator, the templates, the styling, and the content.
 - **Command-line interface.** `build`, `serve` (a local server that rebuilds when files
   change, with a `--drafts` option to preview unpublished projects), `new` (scaffolds a
   project file), and `list`.
-- **Content checks.** Each build warns about missing images or files and about leftover
-  template text, so unfinished content doesn't go live by accident.
+- **Content checks.** Each build warns about missing images or files, leftover template text,
+  and malformed links, so unfinished content doesn't go live by accident. `build --strict`
+  turns those warnings into a failed build and also fails on mistyped template variables.
+- **Tests and linting.** A pytest suite covers the content loader, the checks, and a full
+  build in a temporary folder, and ruff lints the code.
 - **SEO files.** `robots.txt` is always generated. `sitemap.xml`, canonical links, and social
   preview tags are added once the site's public URL is set.
-- **Deployment.** A GitHub Actions workflow installs pinned dependencies, builds the site,
-  and publishes the output to GitHub Pages.
+- **Deployment.** The site is served by Nginx on the web servers of my
+  [Linux infrastructure lab](../linux-infrastructure-lab/), behind HAProxy. A GitHub Actions
+  workflow lints and tests the code, builds the site in strict mode, and then copies the
+  output to those servers over SSH.
 
 ## Challenges and problem-solving
 
@@ -70,5 +75,5 @@ All of it: the generator, the templates, the styling, and the content.
 ## Project status
 
 Ongoing. The site is live at [mainaben.tech](https://mainaben.tech), served from my
-[Linux infrastructure lab](../linux-infrastructure-lab/). A GitHub Actions
-workflow for automated deployment is configured but hasn't run yet.
+[Linux infrastructure lab](../linux-infrastructure-lab/). The GitHub Actions workflow that
+tests the site and deploys it to those servers over SSH is configured but hasn't run yet.

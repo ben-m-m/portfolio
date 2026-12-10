@@ -2,7 +2,8 @@
 """Portfolio site generator.
 
 Usage:
-    python manage.py build            Render the site into ./_site
+    python manage.py build [--strict] Render the site into ./_site (--strict: fail on any
+                                      content warning or undefined template variable)
     python manage.py serve [--port N] [--drafts]
                                       Build, serve on localhost, rebuild on changes
     python manage.py new "Title"      Create a new project file (prompts for details)
@@ -15,6 +16,7 @@ import argparse
 import datetime as dt
 import functools
 import http.server
+import os
 import re
 import shutil
 import sys
@@ -23,11 +25,18 @@ import time
 from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import markdown
 import yaml
-from jinja2 import Environment, FileSystemLoader, ChainableUndefined, select_autoescape
+from jinja2 import (
+    ChainableUndefined,
+    Environment,
+    FileSystemLoader,
+    StrictUndefined,
+    TemplateError,
+    select_autoescape,
+)
 
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
@@ -39,6 +48,11 @@ OUTPUT = ROOT / "_site"
 FRONT_MATTER = re.compile(r"^---\s*\n(.*?)\n---\s*\n?(.*)$", re.DOTALL)
 
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif"}
+IMG_SRC = re.compile(r"""<img\b[^>]*\bsrc=["']([^"']+)["']""", re.IGNORECASE)
+
+
+class BuildError(Exception):
+    """The build finished rendering but must not replace the live output (strict mode)."""
 
 # Text from the scaffolding templates that should never reach the live site.
 PLACEHOLDERS = (
@@ -129,8 +143,8 @@ def load_project(path: Path) -> Project:
         repo=str(meta.get("repo") or ""),
         demo=str(meta.get("demo") or ""),
         links=[
-            {"label": str(l.get("label") or "").strip(), "url": str(l.get("url") or "").strip()}
-            for l in (meta.get("links") or []) if isinstance(l, dict)
+            {"label": str(link.get("label") or "").strip(), "url": str(link.get("url") or "").strip()}
+            for link in (meta.get("links") or []) if isinstance(link, dict)
         ],
         order=int(meta.get("order") or 0),
         draft=bool(meta.get("draft", False)),
@@ -153,11 +167,12 @@ def load_site() -> dict:
 
 # ─────────────────────────────────── build ───────────────────────────────────
 
-def make_env() -> Environment:
+def make_env(strict: bool = False) -> Environment:
     env = Environment(
         loader=FileSystemLoader(TEMPLATES),
         autoescape=select_autoescape(["html"]),
-        undefined=ChainableUndefined,
+        # Strict mode turns a mistyped variable into an error instead of an empty string.
+        undefined=StrictUndefined if strict else ChainableUndefined,
         trim_blocks=True,
         lstrip_blocks=True,
     )
@@ -172,6 +187,9 @@ def check_content(site: dict, projects: list[Project]) -> list[str]:
     def asset_missing(rel: str, where: str) -> None:
         if rel and not rel.startswith(("http://", "https://")) and not (ASSETS / rel).is_file():
             warnings.append(f"{where}: assets/{rel} does not exist")
+
+    def not_http(url: str) -> bool:
+        return bool(url) and not url.startswith(("https://", "http://"))
 
     hero = site.get("hero") or {}
     asset_missing(hero.get("photo") or "", "site.yaml hero.photo")
@@ -196,6 +214,11 @@ def check_content(site: dict, projects: list[Project]) -> list[str]:
         ref = ach.get("project")
         if ref and ref not in slugs:
             warnings.append(f"site.yaml achievement '{ach.get('title')}': no published project '{ref}'")
+        if not_http(str(ach.get("url") or "")):
+            warnings.append(f"site.yaml achievement '{ach.get('title')}': url must be a full http(s) URL")
+    for item in site.get("leadership") or []:
+        if not_http(str(item.get("url") or "")):
+            warnings.append(f"site.yaml leadership '{item.get('role')}': url must be a full http(s) URL")
     for s in site.get("socials") or []:
         if not s.get("url"):
             warnings.append(f"site.yaml social '{s.get('label')}' has no url (it will be skipped)")
@@ -203,13 +226,21 @@ def check_content(site: dict, projects: list[Project]) -> list[str]:
     for p in projects:
         asset_missing(p.image, f"{p.slug}.md image")
         for field_name, value in [("repo", p.repo), ("demo", p.demo)] + [
-            (f"links '{l['label']}'", l["url"]) for l in p.links
+            (f"links '{link['label']}'", link["url"]) for link in p.links
         ]:
-            if value and not value.startswith(("https://", "http://")):
+            if not_http(value):
                 warnings.append(f"{p.slug}.md: {field_name} must be a full http(s) URL: {value}")
-        for l in p.links:
-            if not (l["label"] and l["url"]):
+        for link in p.links:
+            if not (link["label"] and link["url"]):
                 warnings.append(f"{p.slug}.md: each entry in links needs both a label and a url")
+        # Images inside the Markdown body are resolved from the project's page URL.
+        for src in IMG_SRC.findall(p.body_html):
+            target = urlparse(urljoin(f"http://site/projects/{p.slug}/", src))
+            if target.netloc != "site":
+                continue  # external image
+            path = target.path.lstrip("/")
+            if not path.startswith("assets/") or not (ASSETS / path.removeprefix("assets/")).is_file():
+                warnings.append(f"{p.slug}.md: body image '{src}' does not exist (expected under assets/)")
         if p.image and Path(p.image).suffix.lower() not in IMAGE_TYPES:
             warnings.append(f"{p.slug}.md: image '{p.image}' is not a web image ({', '.join(sorted(IMAGE_TYPES))})")
         if p.image and not p.image_alt:
@@ -221,15 +252,53 @@ def check_content(site: dict, projects: list[Project]) -> list[str]:
     return warnings
 
 
-def build(quiet: bool = False, drafts: bool = False) -> None:
+def build(quiet: bool = False, drafts: bool = False, strict: bool = False) -> list[str]:
+    """Render the site and return the content warnings.
+
+    The site is rendered into a temporary folder next to OUTPUT, which only replaces OUTPUT
+    once everything succeeded, so a failed build never leaves a half-written or empty site.
+    In strict mode any warning (or undefined template variable) fails the build.
+    """
     started = time.perf_counter()
     site = load_site()
     projects = load_projects(include_drafts=drafts)
-    env = make_env()
+    warnings = check_content(site, projects)
 
-    if OUTPUT.exists():
-        shutil.rmtree(OUTPUT)
-    shutil.copytree(ASSETS, OUTPUT / "assets")
+    staging = OUTPUT.with_name(f"{OUTPUT.name}.tmp-{os.getpid()}")
+    if staging.exists():
+        shutil.rmtree(staging)
+    try:
+        render_site(staging, site, projects, make_env(strict=strict))
+        if strict and warnings:
+            raise BuildError(f"{len(warnings)} warning(s) in strict mode; {OUTPUT.name}/ left unchanged")
+        _replace_dir(staging, OUTPUT)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        for warning in warnings:
+            print(f"  ! {warning}")
+        raise
+
+    for warning in warnings:
+        print(f"  ! {warning}")
+    if not quiet:
+        pages = sum(p.has_page for p in projects)
+        ms = (time.perf_counter() - started) * 1000
+        print(f"✔ Built {len(projects)} projects ({pages} detail pages) → {OUTPUT.name}/ in {ms:.0f} ms")
+    return warnings
+
+
+def _replace_dir(new: Path, target: Path) -> None:
+    """Swap `new` into place at `target` with two renames, then delete the old copy."""
+    old = target.with_name(f"{target.name}.old-{os.getpid()}")
+    if target.exists():
+        target.rename(old)
+    new.rename(target)
+    if old.exists():
+        shutil.rmtree(old)
+
+
+def render_site(out: Path, site: dict, projects: list[Project], env: Environment) -> None:
+    shutil.copytree(ASSETS, out / "assets")
 
     categories = sorted({p.category for p in projects if p.category})
     # A filter only helps when at least one category holds more than one project.
@@ -242,9 +311,10 @@ def build(quiet: bool = False, drafts: bool = False) -> None:
         "projects_by_slug": {p.slug: p for p in projects},
         "categories": categories,
         "base_url": base_url,
+        "og_image": "",
     }
 
-    (OUTPUT / "index.html").write_text(
+    (out / "index.html").write_text(
         env.get_template("index.html").render(**ctx, root="", page_path=""), encoding="utf-8"
     )
 
@@ -252,49 +322,40 @@ def build(quiet: bool = False, drafts: bool = False) -> None:
     for project in projects:
         if not project.has_page:
             continue
-        page_dir = OUTPUT / "projects" / project.slug
+        page_dir = out / "projects" / project.slug
         page_dir.mkdir(parents=True, exist_ok=True)
         others = [p for p in projects if p is not project]
+        page_ctx = {**ctx, "og_image": project.image}
         (page_dir / "index.html").write_text(
-            project_tpl.render(**ctx, project=project, more=others[:3], root="../../",
-                               page_path=f"projects/{project.slug}/", og_image=project.image),
+            project_tpl.render(**page_ctx, project=project, more=others[:3], root="../../",
+                               page_path=f"projects/{project.slug}/"),
             encoding="utf-8",
         )
 
     # 404 is served at whatever URL was missed, so its links must be absolute.
-    (OUTPUT / "404.html").write_text(
+    (out / "404.html").write_text(
         env.get_template("404.html").render(
             **ctx, root=urlparse(base_url).path.rstrip("/") + "/", page_path=None
         ),
         encoding="utf-8",
     )
-    write_seo_files(base_url, projects)
-
-    (OUTPUT / ".nojekyll").touch()  # tell GitHub Pages to serve files as-is
-
-    for warning in check_content(site, projects):
-        print(f"  ! {warning}")
-
-    if not quiet:
-        pages = sum(p.has_page for p in projects)
-        ms = (time.perf_counter() - started) * 1000
-        print(f"✔ Built {len(projects)} projects ({pages} detail pages) → {OUTPUT.name}/ in {ms:.0f} ms")
+    write_seo_files(out, base_url, projects)
 
 
-def write_seo_files(base_url: str, projects: list[Project]) -> None:
+def write_seo_files(out: Path, base_url: str, projects: list[Project]) -> None:
     """robots.txt always; sitemap.xml only once site.url is known (it needs absolute URLs)."""
     robots = "User-agent: *\nAllow: /\n"
     if base_url:
         urls = [f"{base_url}/"] + [f"{base_url}/projects/{p.slug}/" for p in projects if p.has_page]
         entries = "".join(f"  <url><loc>{escape(u)}</loc></url>\n" for u in urls)
-        (OUTPUT / "sitemap.xml").write_text(
+        (out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             f"{entries}</urlset>\n",
             encoding="utf-8",
         )
         robots += f"Sitemap: {base_url}/sitemap.xml\n"
-    (OUTPUT / "robots.txt").write_text(robots, encoding="utf-8")
+    (out / "robots.txt").write_text(robots, encoding="utf-8")
 
 
 # ─────────────────────────────────── serve ───────────────────────────────────
@@ -413,7 +474,9 @@ def list_projects() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Portfolio site generator")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("build", help="render the site into _site/")
+    b = sub.add_parser("build", help="render the site into _site/")
+    b.add_argument("--strict", action="store_true",
+                   help="fail (exit 1) on any content warning or undefined template variable")
     s = sub.add_parser("serve", help="build, serve locally, and rebuild on changes")
     s.add_argument("--port", type=int, default=8000)
     s.add_argument("--drafts", action="store_true", help="also show projects marked draft: true")
@@ -425,15 +488,17 @@ def main() -> None:
     args = parser.parse_args()
     try:
         if args.command == "build":
-            build()
+            build(strict=args.strict)
         elif args.command == "serve":
             serve(args.port, drafts=args.drafts)
         elif args.command == "new":
             new_project(args.title, interactive=not args.yes)
         elif args.command == "list":
             list_projects()
-    except ValueError as exc:
+    except (ValueError, BuildError) as exc:
         sys.exit(f"✘ {exc}")
+    except TemplateError as exc:
+        sys.exit(f"✘ Template error: {exc}")
 
 
 if __name__ == "__main__":

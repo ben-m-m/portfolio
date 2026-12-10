@@ -1,22 +1,22 @@
-
 name: Build and deploy portfolio
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: portfolio-deploy
+  group: portfolio-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Build and deploy to web servers
-    runs-on: [self-hosted, Linux, X64]
+  test:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
 
     defaults:
       run:
@@ -31,49 +31,65 @@ jobs:
         with:
           python-version: "3.14"
           cache: pip
-          cache-dependency-path: resume_website/requirements.txt
+          cache-dependency-path: resume_website/requirements-dev.txt
 
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements-dev.txt
 
-      - name: Build portfolio
-        run: python manage.py build
+      - name: Lint
+        run: ruff check .
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Build portfolio (strict)
+        run: python manage.py build --strict
 
       - name: Verify build output
         run: |
           test -s _site/index.html
           test -f _site/404.html
-          echo "Portfolio build output verified."
+
+      - name: Upload built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: resume_website/_site/
+          retention-days: 7
+
+  deploy:
+    name: Deploy to web servers
+    needs: test
+    # Deploy only from main, never from pull requests.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, Linux, X64]
+
+    env:
+      DEPLOY_USER: portfolio-deploy
+      DEPLOY_PATH: /var/www/portfolio
+      WEB_HOSTS: 18.212.27.52 13.221.244.150
+
+    steps:
+      - name: Download built site
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
 
       - name: Verify deployment access
         run: |
           test -r "$HOME/.ssh/portfolio_deploy"
           test -r "$HOME/.ssh/known_hosts"
+          test -s _site/index.html
+          ssh_cmd="ssh -i $HOME/.ssh/portfolio_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+          for host in $WEB_HOSTS; do
+            $ssh_cmd "$DEPLOY_USER@$host" "hostname && test -w $DEPLOY_PATH"
+          done
 
-          ssh -i "$HOME/.ssh/portfolio_deploy" \
-            -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes \
-            -o IdentitiesOnly=yes \
-            portfolio-deploy@18.212.27.52 \
-            'hostname && test -w /var/www/portfolio'
-
-          ssh -i "$HOME/.ssh/portfolio_deploy" \
-            -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes \
-            -o IdentitiesOnly=yes \
-            portfolio-deploy@13.221.244.150 \
-            'hostname && test -w /var/www/portfolio'
-
-      - name: Deploy to WEB-01
+      - name: Deploy to web servers
         run: |
-          rsync -az --delete \
-            -e "ssh -i $HOME/.ssh/portfolio_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
-            _site/ \
-            portfolio-deploy@18.212.27.52:/var/www/portfolio/
-
-      - name: Deploy to WEB-02
-        run: |
-          rsync -az --delete \
-            -e "ssh -i $HOME/.ssh/portfolio_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes" \
-            _site/ \
-            portfolio-deploy@13.221.244.150:/var/www/portfolio/
+          ssh_cmd="ssh -i $HOME/.ssh/portfolio_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes"
+          for host in $WEB_HOSTS; do
+            echo "Deploying to $host"
+            rsync -az --delete-after --delay-updates -e "$ssh_cmd" _site/ "$DEPLOY_USER@$host:$DEPLOY_PATH/"
+          done

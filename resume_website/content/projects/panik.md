@@ -4,7 +4,7 @@ category: IoT & Embedded Systems
 summary: >-
   A discreet panic button for drivers: an ESP8266 device that sends a silent alert to a
   Flask server and a live police console. Co-developed in a two-person team over five weeks,
-  it won the ALU Research Showcase in November 2026.
+  it won the Research Showcase at the IEEE Africa Research Paper Workshop in November 2026.
 stack: [ESP8266, Arduino C++, Python, Flask, SQLite, JavaScript, Leaflet]
 featured: true
 order: 50
@@ -98,7 +98,7 @@ As a team, most of our engineering went into working around constraints:
 
 ## Recognition
 
-Panik won the **ALU Research Showcase** in November 2026. It received the highest evaluations
+Panik won the **Research Showcase at the IEEE Africa Research Paper Workshop** in November 2026. It received the highest evaluations
 in Problem Definition and in Demo & Presentation, and one judge awarded the demonstration a
 Distinction.
 

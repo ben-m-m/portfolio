@@ -10,8 +10,11 @@ featured: true
 order: 70
 status: Live
 date: 2026-08-02
-image: ""             # add a real screenshot at assets/images/projects/devworld.png
-repo: ""
+image: images/projects/devworld.png
+image_alt: >-
+  DevWorld dashboard showing a GitHub user's profile, repository, star and fork totals,
+  primary language, and the repository explorer with search, sort and language filters.
+repo: "https://github.com/ben-m-m/DevWorld"
 demo: "https://devworld.mainaben.tech"
 ---
 
@@ -39,7 +42,11 @@ end, and the deployment.
   `requests.Session`, with timeouts and error handling so a bad username or a failed request
   shows a message instead of crashing the page.
 - **Analytics service.** Aggregates repository data into totals, language breakdowns,
-  rankings, and activity figures that the templates and charts use.
+  rankings, and activity figures that the templates and charts use. Each repository also
+  gets maintenance, popularity and activity scores and an overall health score.
+
+    ![DevWorld repository health panel with maintenance, popularity and activity scores and an overall health percentage.](../../assets/images/projects/devworld-health.png)
+
 - **Dashboard.** Jinja templates with Chart.js charts, plus client-side search, language
   filtering, and twelve sort orders.
 - **AI review.** Sends a repository's metadata to a model through the Groq API and renders the

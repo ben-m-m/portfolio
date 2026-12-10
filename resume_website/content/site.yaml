@@ -5,7 +5,7 @@
 #  Any section you delete or leave empty is simply not rendered.
 # ─────────────────────────────────────────────────────────────
 
-name: Ben M
+name: Benson Maina
 logo: BEN M
 title: Software Engineering Student | Python, Linux & Backend Development
 description: >-
@@ -26,17 +26,18 @@ hero:
     together, from application logic and data to servers, networks, and deployment.
   photo: images/profile.jpg        # relative to assets/ ; remove to hide
   # Drop your CV into assets/files/ and set the filename below to show a "Download CV" button
-  resume: ""                       # e.g. files/Ben_M_CV.pdf
+  resume: files/Benson_Maina_CV.pdf
   meta:
     - ALU · Kigali, Rwanda
-    - Cisco CCNA
-    - "Panik team: ALU Research Showcase winner, Nov 2026"
+    - CCNA training (AfrALTI)
+    - "Panik team: winner, Research Showcase, IEEE Africa Research Paper Workshop (Nov 2026)"
 
 socials:
   # icon: github | linkedin | email | whatsapp | x | website
   # Only add links you have checked. LinkedIn example:
   # - { icon: linkedin, label: LinkedIn, url: "https://www.linkedin.com/in/<your-handle>" }
   - { icon: github,   label: GitHub,   url: "https://github.com/ben-m-m" }
+  - { icon: linkedin, label: LinkedIn, url: "https://www.linkedin.com/in/benson-maina-66b19b224" }
   - { icon: email,    label: Email,    url: "mailto:mainaben23@gmail.com" }
 
 about:
@@ -47,7 +48,7 @@ about:
       know comes from building things and then running them: writing Flask applications,
       putting them on Ubuntu servers behind Nginx, configuring a small load-balanced lab, and
       structuring the data that applications depend on. Networking is the foundation under
-      all of it, and I hold a Cisco CCNA.
+      all of it, and I completed CCNA training at AfrALTI.
     - >-
       What keeps me interested is the layer below the application. When a page returns a
       502, the answer is usually not in the Python code but in a port, a service, a proxy
@@ -62,8 +63,8 @@ about:
       still early in my career, and this portfolio is meant to show both what I have built
       and what I am learning.
   highlights:
-    - { label: Studying,      text: "BSc Software Engineering, African Leadership University" }
-    - { label: Working with,  text: "Python, Flask, Ubuntu, Nginx, HAProxy, networking (CCNA), Git" }
+    - { label: Studying,      text: "BSc (Hons) Software Engineering, African Leadership University" }
+    - { label: Working with,  text: "Python, Flask, Ubuntu, Nginx, HAProxy, networking (CCNA training), Git" }
     - { label: Growing into,  text: "Systems programming, Linux internals, embedded systems and firmware" }
 
 projects:
@@ -72,14 +73,14 @@ projects:
 skills:
   heading: What I have applied, what I have studied, and what I am learning.
   note: >-
-    I keep these separate on purpose. Applied in projects: technologies I have used in
-    projects or hands-on technical work. Explored or studied: tools I have examined or tried
+    I keep these separate on purpose. Applied: technologies I have used in projects or in
+    professional work. Explored or studied: tools I have examined or tried
     to understand how they work, without substantial hands-on use. Currently learning: the
     areas further down the page that I am actively building competence in.
   # Applied: only add an item when real project work or verified training backs it up.
   # An item can be { name: ..., note: ... } to add a qualifying footnote to the card.
   groups:
-    - { name: Programming & Backend,   items: [Python, Flask, REST APIs, JavaScript, HTML, CSS, Jinja2] }
+    - { name: Programming & Backend,   items: [Python, Flask, REST APIs, JWT authentication, JavaScript, HTML, CSS, Jinja2] }
     - name: Networking
       items:
         - TCP/IP
@@ -87,21 +88,21 @@ skills:
         - DNS
         - LAN/WAN fundamentals
         - Network troubleshooting
-        - { name: CCNA, note: "Cisco Certified Network Associate; see Certifications & Training." }
+        - { name: CCNA training, note: "CCNA (Cisco Certified Network Associate) training at AfrALTI, Nairobi; see Certifications & Training." }
     - { name: Linux & Infrastructure,  items: [Ubuntu Linux, Linux command line, Bash, SSH, Nginx, Gunicorn, HAProxy, "Let's Encrypt", TLS configuration] }
-    - { name: Data,                    items: [SQLite, JSON data processing, Web scraping] }
+    - { name: Data & Databases,        items: [MySQL, SQLAlchemy, SQLite, JSON data processing, Web scraping] }
     - name: Version Control & Automation
       items:
         - Git
         - GitHub
-        - { name: GitHub Actions, note: "Deployment workflow configured; first deployment pending verification." }
+        - { name: GitHub Actions, note: "Lint, test and build pipeline that deploys to my lab servers over SSH; configured, first run pending verification." }
+    - { name: Desktop packaging,       items: [Nuitka, Inno Setup, PyWebView] }
     - { name: Hardware (team project), items: [ESP8266, Arduino, Hardware testing & integration] }
   # Explored or studied: examined or tried, without substantial hands-on use.
   explored:
     - { name: Security monitoring,   items: [Wazuh, Suricata] }
     - { name: Systems,               items: [systemd, Firewall configuration, Access control] }
-    - { name: Databases,             items: [MySQL, SQLAlchemy, Data modelling] }
-    - { name: Packaging,             items: [Nuitka, Inno Setup] }
+    - { name: Databases,             items: [Data modelling] }
 
 # Each lesson can point at projects by their file name (without .md); they become links.
 lessons:
@@ -147,41 +148,75 @@ lessons:
         so the prototype still worked in a live demo.
       projects: [panik]
 
-# experience:
-#   Removed until the details can be verified. To add a role back, uncomment and fill in:
-#   heading: Professional experience.
-#   items:
-#     - role: ""
-#       company: ""
-#       dates: ""
-#       location: ""
-#       points: []
+experience:
+  heading: Professional experience.
+  items:
+    - role: IT Support Specialist / Software Developer
+      company: SAMIS Softwares Co. Ltd
+      location: Kigali, Rwanda
+      dates: Jun 2023 – Sep 2025
+      points:
+        - Developed SAMIS Stock Manager, a Python (Flask) and MySQL application for inventory and financial record management, used across multiple client institutions.
+        - Implemented software licence activation and validation through Flask REST APIs, using JWT authentication and HMAC-based verification.
+        - Wrote Python scripts to automate database configuration, port selection and UI initialization during setup.
+        - Packaged the application as Windows desktop installers with Nuitka, Inno Setup and PyWebView for non-technical users.
+        - Trained staff at client institutions, resolved reported issues, and wrote technical documentation.
+    - role: System Administrator
+      company: Cloud Productivity Solutions
+      location: Nairobi, Kenya
+      dates: Sep 2019 – May 2022
+      points:
+        - Provided Tier 1 and Tier 2 support for business systems, software, hardware and network connectivity issues.
+        - Configured and maintained LAN/WAN environments, including routers, switches and firewalls.
+        - Managed user accounts, permissions and access controls, and applied network security protocols.
+        - Wrote technical documentation and trained staff on system use and security practices.
 
 education:
   heading: Education, certifications, and recognition.
   items:
-    - degree: BSc Software Engineering
+    - degree: BSc (Hons) Software Engineering
       school: African Leadership University (ALU)
-      dates: In progress
+      dates: Expected 2028
       location: Kigali, Rwanda
-      note: ""
+      note: First Class academic standing
   # Only list credentials you hold. Add a url only if it is a real verification link.
   #  - { name: "Name", issuer: "Issuer", type: Certification, date: "Month YYYY", url: "" }
   certifications:
-    - { name: Cisco Certified Network Associate (CCNA), issuer: Cisco, type: Certification }
+    - { name: "CCNA (Cisco Certified Network Associate) training", issuer: "AfrALTI, Nairobi", type: Certificate, date: "2018" }
+    - { name: "Software Engineering Certificate", issuer: "ALX Holberton School", type: Certificate, date: "2022 – 2023" }
     - { name: Networking Basics, issuer: Cisco Networking Academy, type: Course completion, date: August 2026 }
 
 achievements:
-  - title: Winner, ALU Research Showcase (November 2026)
+  - title: Winner, Research Showcase, IEEE Africa Research Paper Workshop (November 2026)
     text: >-
       Panik, the IoT emergency-alert prototype that Denilson Nziza and I built as a two-person
       team, won the showcase. Our team received the highest evaluations for Problem Definition
       and for Demo & Presentation, and one judge awarded the demonstration a Distinction.
     project: panik
+  - title: Open-source contribution, Open Source Kigali (December 2026)
+    text: >-
+      Pull request merged into Open Source Kigali's osk-backend repository. It replaced a
+      hard-coded member-statistics offset with a configurable STATS_MEMBERS_OFFSET environment
+      variable, documented it, and updated the stats service test to cover it.
+    url: https://github.com/Open-Source-Kigali/osk-backend/pull/359
+
+# Positions of responsibility.
+leadership:
+  - role: Secretary
+    organization: IEEE ALU Student Branch, African Leadership University
+    location: Kigali, Rwanda
+    dates: Nov 2026 – Present
+    points:
+      - Prepare and share meeting agendas in consultation with the Chairperson.
+      - Record meeting minutes, decisions, action points, responsible persons and deadlines.
+      - Maintain the branch's membership register and committee contact list.
+      - Track attendance at meetings and branch activities.
+      - Manage official correspondence and keep the branch's records organised.
+      - Support the preparation of activity reports and required updates for ALU and IEEE.
 
 affiliations:
   - { name: IEEE, role: Member }
-  - { name: IEEE ALU Student Branch, role: Secretary }
+  - { name: IEEE ALU Student Branch }
   - { name: AIESEC }
 
 learning:

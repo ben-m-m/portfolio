@@ -15,7 +15,7 @@
     <link rel="canonical" href="{{ base_url }}/{{ page_path }}" />
     <meta property="og:url" content="{{ base_url }}/{{ page_path }}" />
     {% endif %}
-    {% set og_image = og_image or site.hero.photo %}
+    {% set og_image = og_image or site.hero.get('photo') %}
     {% if base_url and og_image %}<meta property="og:image" content="{{ base_url }}/assets/{{ og_image }}" />{% endif %}
 
     {# Apply saved theme before first paint to avoid a flash #}
@@ -29,9 +29,8 @@
     </script>
 
     <link rel="icon" href="{{ root }}assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="{{ root }}assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{{ root }}assets/css/fonts.css" />
     <link rel="stylesheet" href="{{ root }}assets/css/variables.css" />
     <link rel="stylesheet" href="{{ root }}assets/css/styles.css" />
     <link rel="stylesheet" href="{{ root }}assets/css/animations.css" />
@@ -41,7 +40,7 @@
     <div class="scroll-progress" aria-hidden="true"></div>
     <header class="header">
       <nav class="nav container" aria-label="Main navigation">
-        <a href="{{ root }}#top" class="logo" aria-label="{{ site.name }} home">{{ site.logo or site.name }}<span>.</span></a>
+        <a href="{{ root }}#top" class="logo" aria-label="{{ site.name }} home">{{ site.get('logo') or site.name }}<span>.</span></a>
 
         <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
           <span></span><span></span><span></span>
@@ -52,12 +51,12 @@
             {% for anchor, label in [("about", "About"), ("projects", "Projects"), ("skills", "Skills"),
                                      ("lessons", "Lessons"), ("experience", "Experience"),
                                      ("education", "Education"), ("contact", "Contact")] %}
-              {% if site[anchor] or anchor == "projects" %}
+              {% if site.get(anchor) or anchor == "projects" %}
               <li><a href="{{ root }}#{{ anchor }}">{{ label }}</a></li>
               {% endif %}
             {% endfor %}
           </ul>
-          {% if site.contact %}
+          {% if site.get('contact') %}
           <a href="{{ root }}#contact" class="btn btn-primary nav-cta">Get in Touch</a>
           {% endif %}
         </div>
@@ -75,10 +74,10 @@
     <footer class="footer">
       <div class="container footer-inner">
         <p>© {{ now.year }} {{ site.name }}</p>
-        {% if site.socials %}
+        {% if site.get('socials') %}
         <ul class="social-row small">
-          {% for s in site.socials if s.url %}
-          <li><a href="{{ s.url }}" aria-label="{{ s.label }}" {% if not s.url.startswith("mailto:") %}target="_blank" rel="noreferrer"{% endif %}>{{ icon(s.icon) }}</a></li>
+          {% for s in site.get('socials') if s.get('url') %}
+          <li><a href="{{ s.get('url') }}" aria-label="{{ s.label }}" {% if not s.get('url').startswith("mailto:") %}target="_blank" rel="noreferrer"{% endif %}>{{ icon(s.get('icon')) }}</a></li>
           {% endfor %}
         </ul>
         {% endif %}

@@ -4,3 +4,7 @@ __pycache__/
 backup_original/
 .env
 *.env
+_site.tmp-*/
+_site.old-*/
+.pytest_cache/
+.ruff_cache/

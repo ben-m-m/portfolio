@@ -5,39 +5,39 @@
 {% set hero = site.hero %}
 <section class="hero container">
   <div class="hero-content reveal-item">
-    {% if hero.eyebrow %}<p class="eyebrow">{{ hero.eyebrow }}</p>{% endif %}
-    {% if hero.greeting %}<p class="greeting">{{ hero.greeting }} <span class="wave" aria-hidden="true">👋</span></p>{% endif %}
+    {% if hero.get('eyebrow') %}<p class="eyebrow">{{ hero.get('eyebrow') }}</p>{% endif %}
+    {% if hero.get('greeting') %}<p class="greeting">{{ hero.get('greeting') }} <span class="wave" aria-hidden="true">👋</span></p>{% endif %}
     <h1>{{ hero.headline }}</h1>
     <p class="hero-description">{{ hero.intro }}</p>
 
     <div class="hero-actions">
       <a href="#projects" class="btn btn-primary">Explore My Work {{ icon("arrow") }}</a>
-      {% if hero.resume %}
-      <a href="assets/{{ hero.resume }}" class="btn btn-secondary" download>{{ icon("download") }} Download CV</a>
+      {% if hero.get('resume') %}
+      <a href="assets/{{ hero.get('resume') }}" class="btn btn-secondary" download>{{ icon("download") }} Download CV</a>
       {% else %}
       <a href="#about" class="btn btn-secondary">About Me</a>
       {% endif %}
     </div>
 
-    {% if site.socials %}
+    {% if site.get('socials') %}
     <ul class="social-row" aria-label="Social links">
-      {% for s in site.socials if s.url %}
-      <li><a href="{{ s.url }}" aria-label="{{ s.label }}" {% if not s.url.startswith("mailto:") %}target="_blank" rel="noreferrer"{% endif %}>{{ icon(s.icon) }}</a></li>
+      {% for s in site.get('socials') if s.get('url') %}
+      <li><a href="{{ s.get('url') }}" aria-label="{{ s.label }}" {% if not s.get('url').startswith("mailto:") %}target="_blank" rel="noreferrer"{% endif %}>{{ icon(s.get('icon')) }}</a></li>
       {% endfor %}
     </ul>
     {% endif %}
 
-    {% if hero.meta %}
+    {% if hero.get('meta') %}
     <ul class="hero-meta" aria-label="Professional summary">
-      {% for m in hero.meta %}<li>{{ m }}</li>{% endfor %}
+      {% for m in hero.get('meta') %}<li>{{ m }}</li>{% endfor %}
     </ul>
     {% endif %}
   </div>
 
-  {% if hero.photo %}
+  {% if hero.get('photo') %}
   <div class="hero-visual reveal-item">
     <div class="portrait">
-      <img src="assets/{{ hero.photo }}" alt="Portrait of {{ site.name }}" width="840" height="1260" fetchpriority="high" />
+      <img src="assets/{{ hero.get('photo') }}" alt="Portrait of {{ site.name }}" width="840" height="1260" fetchpriority="high" />
       <div class="portrait-chip chip-a"><span class="dot"></span> Open to opportunities</div>
       <div class="portrait-chip chip-b terminal-chip"><span class="prompt">$</span> systemctl status api</div>
     </div>
@@ -45,7 +45,7 @@
   {% endif %}
 </section>
 
-{% if site.about %}
+{% if site.get('about') %}
 <section id="about" class="section container reveal-item">
   <div class="section-heading">
     <p class="mini-label">About</p>
@@ -70,7 +70,7 @@
 <section id="projects" class="section container reveal-item">
   <div class="section-heading">
     <p class="mini-label">Projects · {{ projects|length }}</p>
-    <h2>{{ site.projects.heading if site.projects else "Things I've built." }}</h2>
+    <h2>{{ site.projects.heading if site.get('projects') else "Things I've built." }}</h2>
   </div>
 
   {% if categories|length > 1 %}
@@ -87,33 +87,33 @@
   </div>
 </section>
 
-{% if site.skills %}
+{% if site.get('skills') %}
 <section id="skills" class="section container reveal-item">
   <div class="section-heading">
     <p class="mini-label">Skills</p>
     <h2>{{ site.skills.heading }}</h2>
-    {% if site.skills.note %}<p class="section-note">{{ site.skills.note }}</p>{% endif %}
+    {% if site.skills.get('note') %}<p class="section-note">{{ site.skills.get('note') }}</p>{% endif %}
   </div>
-  {% if site.skills.explored %}<h3 class="sub-heading">Applied in projects</h3>{% endif %}
+  {% if site.skills.get('explored') %}<h3 class="sub-heading">Applied in projects and work</h3>{% endif %}
   <div class="skills-grid">
     {% for g in site.skills.groups %}
     <article class="skill-card">
       <h4>{{ g.name }}</h4>
       <ul>
         {% for item in g["items"] %}
-        {% if item is mapping %}<li>{{ item.name }}{% if item.note %}<sup aria-hidden="true">*</sup>{% endif %}</li>{% else %}<li>{{ item }}</li>{% endif %}
+        {% if item is mapping %}<li>{{ item.name }}{% if item.get('note') %}<sup aria-hidden="true">*</sup>{% endif %}</li>{% else %}<li>{{ item }}</li>{% endif %}
         {% endfor %}
       </ul>
-      {% for item in g["items"] if item is mapping and item.note %}
-      <p class="skill-footnote"><span aria-hidden="true">* </span>{{ item.name }}: {{ item.note }}</p>
+      {% for item in g["items"] if item is mapping and item.get('note') %}
+      <p class="skill-footnote"><span aria-hidden="true">* </span>{{ item.name }}: {{ item.get('note') }}</p>
       {% endfor %}
     </article>
     {% endfor %}
   </div>
-  {% if site.skills.explored %}
+  {% if site.skills.get('explored') %}
   <h3 class="sub-heading">Explored or studied</h3>
   <div class="explored-grid">
-    {% for g in site.skills.explored %}
+    {% for g in site.skills.get('explored') %}
     <div class="explored-group">
       <h4>{{ g.name }}</h4>
       <ul>{% for item in g["items"] %}<li>{{ item }}</li>{% endfor %}</ul>
@@ -124,14 +124,14 @@
 </section>
 {% endif %}
 
-{% if site.lessons %}
+{% if site.get('lessons') %}
 <section id="lessons" class="section container reveal-item">
   <div class="section-heading">
     <p class="mini-label">Engineering Lessons</p>
     <h2>{{ site.lessons.heading }}</h2>
   </div>
   <ol class="lessons-grid">
-    {% for l in site.lessons["items"] %}
+    {% for l in site.get('lessons')["items"] %}
     <li class="lesson-card">
       <span class="lesson-number" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
       <h3>{{ l.title }}</h3>
@@ -152,68 +152,68 @@
 </section>
 {% endif %}
 
-{% if site.experience %}
+{% if site.get('experience') %}
 <section id="experience" class="section container reveal-item">
   <div class="section-heading">
     <p class="mini-label">Experience</p>
     <h2>{{ site.experience.heading }}</h2>
   </div>
   <div class="timeline">
-    {% for job in site.experience["items"] %}
+    {% for job in site.get('experience')["items"] %}
     <article class="experience-card">
       <div class="experience-header">
         <div>
-          <p class="experience-role">{{ job.role }}</p>
+          <p class="experience-role">{{ job.get('role') }}</p>
           <h3>{{ job.company }}</h3>
         </div>
-        <span class="experience-date">{{ job.dates }}{% if job.location %} · {{ job.location }}{% endif %}</span>
+        <span class="experience-date">{{ job.dates }}{% if job.get('location') %} · {{ job.get('location') }}{% endif %}</span>
       </div>
-      <ul>{% for pt in job.points %}<li>{{ pt }}</li>{% endfor %}</ul>
+      <ul>{% for pt in job.get('points') %}<li>{{ pt }}</li>{% endfor %}</ul>
     </article>
     {% endfor %}
   </div>
 </section>
 {% endif %}
 
-{% if site.education %}
+{% if site.get('education') %}
 <section id="education" class="section container reveal-item">
   <div class="section-heading">
-    <p class="mini-label">Education{% if site.achievements %} & Recognition{% endif %}</p>
+    <p class="mini-label">Education{% if site.get('achievements') %} & Recognition{% endif %}</p>
     <h2>{{ site.education.heading }}</h2>
   </div>
   <div class="edu-grid">
-    {% for e in site.education["items"] %}
+    {% for e in site.get('education')["items"] %}
     <article class="detail-card edu-card">
-      <span class="detail-label">{{ e.dates }}{% if e.location %} · {{ e.location }}{% endif %}</span>
+      <span class="detail-label">{{ e.dates }}{% if e.get('location') %} · {{ e.get('location') }}{% endif %}</span>
       <strong>{{ e.degree }}</strong>
       <span class="muted">{{ e.school }}</span>
-      {% if e.note %}<small class="muted">{{ e.note }}</small>{% endif %}
+      {% if e.get('note') %}<small class="muted">{{ e.get('note') }}</small>{% endif %}
     </article>
     {% endfor %}
   </div>
-  {% if site.education.certifications %}
+  {% if site.education.get('certifications') %}
   <h3 class="sub-heading" id="certifications">Certifications & Training</h3>
   <div class="cert-grid">
-    {% for c in site.education.certifications %}
+    {% for c in site.education.get('certifications') %}
     <article class="cert-card">
-      {% if c.type %}<span class="detail-label">{{ c.type }}</span>{% endif %}
+      {% if c.get('type') %}<span class="detail-label">{{ c.get('type') }}</span>{% endif %}
       <strong>{{ c.name }}</strong>
-      <span class="muted">{{ c.issuer }}{% if c.date or c.year %} · {{ c.date or c.year }}{% endif %}</span>
-      {% if c.url %}<a href="{{ c.url if c.url.startswith('http') else 'assets/' ~ c.url }}" target="_blank" rel="noreferrer">Show credential {{ icon("external") }}</a>{% endif %}
+      <span class="muted">{{ c.issuer }}{% if c.get('date') or c.get('year') %} · {{ c.get('date') or c.get('year') }}{% endif %}</span>
+      {% if c.get('url') %}<a href="{{ c.get('url') if c.get('url').startswith('http') else 'assets/' ~ c.get('url') }}" target="_blank" rel="noreferrer">Show credential {{ icon("external") }}</a>{% endif %}
     </article>
     {% endfor %}
   </div>
   {% endif %}
 
-  {% if site.achievements %}
+  {% if site.get('achievements') %}
   <h3 class="sub-heading">Achievements</h3>
   <div class="achievement-list">
-    {% for a in site.achievements %}
-    {% set p = projects_by_slug.get(a.project) if a.project else none %}
+    {% for a in site.get('achievements') %}
+    {% set p = projects_by_slug.get(a.get('project')) if a.get('project') else none %}
     <article class="achievement-card">
       <span class="achievement-icon" aria-hidden="true">★</span>
       <div>
-        <strong>{{ a.title }}</strong>
+        <strong>{% if a.get('url') %}<a href="{{ a.get('url') }}" class="achievement-title-link" target="_blank" rel="noreferrer">{{ a.title }} {{ icon("external") }}</a>{% else %}{{ a.title }}{% endif %}</strong>
         <p class="muted">{{ a.text }}</p>
         {% if p and p.has_page %}<a href="{{ root }}projects/{{ p.slug }}/" class="text-link">Read the {{ p.title.split(" – ")[0] }} case study {{ icon("arrow") }}</a>{% endif %}
       </div>
@@ -222,11 +222,29 @@
   </div>
   {% endif %}
 
-  {% if site.affiliations %}
+  {% if site.get('leadership') %}
+  <h3 class="sub-heading">Leadership</h3>
+  <div class="timeline">
+    {% for l in site.get('leadership') %}
+    <article class="experience-card">
+      <div class="experience-header">
+        <div>
+          <p class="experience-role">{{ l.get('role') }}</p>
+          <h4 class="leadership-org">{{ l.organization }}</h4>
+        </div>
+        <span class="experience-date">{{ l.dates }}{% if l.get('location') %} · {{ l.get('location') }}{% endif %}</span>
+      </div>
+      {% if l.get('points') %}<ul>{% for pt in l.get('points') %}<li>{{ pt }}</li>{% endfor %}</ul>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if site.get('affiliations') %}
   <h3 class="sub-heading">Affiliations</h3>
   <ul class="affiliation-list">
-    {% for a in site.affiliations %}
-    <li>{% if a.url %}<a href="{{ a.url }}" target="_blank" rel="noreferrer">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}{% if a.role %} <span class="muted">· {{ a.role }}</span>{% endif %}</li>
+    {% for a in site.get('affiliations') %}
+    <li>{% if a.get('url') %}<a href="{{ a.get('url') }}" target="_blank" rel="noreferrer">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}{% if a.get('role') %} <span class="muted">· {{ a.get('role') }}</span>{% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}
@@ -235,32 +253,32 @@
 </section>
 {% endif %}
 
-{% if site.learning %}
+{% if site.get('learning') %}
 <section id="learning" class="section container reveal-item">
   <div class="section-heading">
     <p class="mini-label">Currently Exploring</p>
     <h2>{{ site.learning.heading }}</h2>
   </div>
   <div class="learning-grid">
-    {% for l in site.learning["items"] %}
+    {% for l in site.get('learning')["items"] %}
     <div class="learning-card"><span>{{ l.title }}</span><small>{{ l.text }}</small></div>
     {% endfor %}
   </div>
 </section>
 {% endif %}
 
-{% if site.contact %}
+{% if site.get('contact') %}
 <section id="contact" class="section contact-section container reveal-item">
   <div class="contact-panel">
     <p class="mini-label">Contact</p>
     <h2>{{ site.contact.heading }}</h2>
     <p class="contact-copy">{{ site.contact.text }}</p>
     <div class="contact-actions">
-      {% if site.contact.email %}
-      <a href="mailto:{{ site.contact.email }}" class="btn btn-primary">{{ icon("email") }} {{ site.contact.email }}</a>
+      {% if site.contact.get('email') %}
+      <a href="mailto:{{ site.contact.get('email') }}" class="btn btn-primary">{{ icon("email") }} {{ site.contact.get('email') }}</a>
       {% endif %}
-      {% for s in site.socials if s.url and s.icon != "email" %}
-      <a href="{{ s.url }}" target="_blank" rel="noreferrer" class="btn btn-secondary">{{ icon(s.icon) }} {{ s.label }}</a>
+      {% for s in site.get('socials') if s.get('url') and s.get('icon') != "email" %}
+      <a href="{{ s.get('url') }}" target="_blank" rel="noreferrer" class="btn btn-secondary">{{ icon(s.get('icon')) }} {{ s.label }}</a>
       {% endfor %}
     </div>
   </div>
